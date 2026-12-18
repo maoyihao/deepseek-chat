@@ -1,7 +1,7 @@
 services:
   deepseek-chat:
+    image: ghcr.io/maoyihao/deepseek-chat:latest
     build: .
-    image: deepseek-chat:latest
     restart: unless-stopped
     environment:
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?DEEPSEEK_API_KEY is required}
