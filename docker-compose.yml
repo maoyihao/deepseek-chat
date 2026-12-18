@@ -1,0 +1,25 @@
+services:
+  deepseek-chat:
+    build: .
+    image: deepseek-chat:latest
+    restart: unless-stopped
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?DEEPSEEK_API_KEY is required}
+      DEEPSEEK_API_ORIGIN: ${DEEPSEEK_API_ORIGIN:-https://api.deepseek.com}
+    # Direct port mapping (optional when running behind Traefik):
+    # ports:
+    #   - "127.0.0.1:8090:80"
+    # Example Traefik reverse-proxy configuration:
+    # networks:
+    #   - traefik
+    # labels:
+    #   - "traefik.enable=true"
+    #   - "traefik.http.routers.deepseek-chat.rule=Host(`chat.example.com`)"
+    #   - "traefik.http.routers.deepseek-chat.entrypoints=websecure"
+    #   - "traefik.http.routers.deepseek-chat.tls.certresolver=letsencrypt"
+    #   - "traefik.http.routers.deepseek-chat.middlewares=auth@file"
+    #   - "traefik.http.services.deepseek-chat.loadbalancer.server.port=80"
+
+# networks:
+#   traefik:
+#     external: true

@@ -7,6 +7,11 @@ import { rspack, type Configuration } from '@rspack/core'
 const dev = process.env.NODE_ENV !== 'production'
 const targets = ['chrome >= 105', 'edge >= 105', 'safari >= 16', 'firefox >= 110']
 const root = path.dirname(fileURLToPath(import.meta.url))
+const upstreamOrigin = (process.env.DEEPSEEK_API_ORIGIN || 'https://api.deepseek.com').replace(
+  /\/+$/,
+  ''
+)
+const devApiKey = process.env.DEEPSEEK_API_KEY || ''
 const { version } = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8')
 ) as { version: string }
@@ -25,7 +30,7 @@ type ConfigOptions = {
 
 /** 创建构建配置，支持自定义 API 地址和开发服务器选项 */
 export const createConfig = ({
-  apiOrigin = 'https://api.deepseek.com',
+  apiOrigin = process.env.API_ORIGIN ?? '',
   devServer,
 }: ConfigOptions = {}): Configuration => ({
   mode: dev ? 'development' : 'production',
@@ -86,7 +91,24 @@ export const createConfig = ({
     }),
   ],
   performance: { hints: false },
-  devServer: { port: 8090, ...devServer },
+  devServer: {
+    port: 8090,
+    proxy: [
+      {
+        context: ['/anthropic'],
+        target: upstreamOrigin,
+        changeOrigin: true,
+        ...(devApiKey ? { headers: { 'x-api-key': devApiKey } } : {}),
+      },
+      {
+        context: ['/v1/tools'],
+        target: upstreamOrigin,
+        changeOrigin: true,
+        ...(devApiKey ? { headers: { Authorization: `Bearer ${devApiKey}` } } : {}),
+      },
+    ],
+    ...devServer,
+  },
 })
 
 // eslint-disable-next-line import/no-default-export
