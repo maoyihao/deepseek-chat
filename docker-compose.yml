@@ -6,6 +6,9 @@ services:
     environment:
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?DEEPSEEK_API_KEY is required}
       DEEPSEEK_API_ORIGIN: ${DEEPSEEK_API_ORIGIN:-https://api.deepseek.com}
+    # Edit prompts/AGENTS.md to set the system prompt for all chats.
+    volumes:
+      - ./prompts:/etc/deepseek/prompts:ro
     # Direct port mapping (optional when running behind Traefik):
     # ports:
     #   - "127.0.0.1:8090:80"

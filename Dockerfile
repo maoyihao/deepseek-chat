@@ -9,7 +9,7 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
-RUN API_ORIGIN="" pnpm build
+RUN API_ORIGIN="" SYSTEM_PROMPT_PATH=/AGENTS.md pnpm build
 
 FROM nginx:alpine-slim AS runtime
 

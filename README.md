@@ -27,6 +27,18 @@ pnpm build
 
 The output is written to `dist/`. Deploy it to a static web server or open `dist/index.html` directly. Opening the file directly requires browser support for storage on `file://` pages and an API service that permits their cross-origin requests.
 
+## Global system prompt with Docker Compose
+
+Write the full system prompt in [prompts/AGENTS.md](prompts/AGENTS.md) using UTF-8. Compose mounts `./prompts` read-only at `/etc/deepseek/prompts`. For a first deployment from source or an upgrade from an older version, set `DEEPSEEK_API_KEY` in `.env`, enable a port mapping or reverse proxy in Compose, and run the following command.
+
+```sh
+docker compose up -d --build
+```
+
+Every chat, including existing conversations, reads the file when sending a message, regenerating a reply, or continuing a reply. The file replaces the built-in prompt. A missing or blank file restores the default. Edits apply on the next request without a page refresh, restart, or rebuild. Regular static builds keep the built-in prompt.
+
+Site users can read `/AGENTS.md`, and the browser sends its contents to the model in the `system` field. Keep secrets out of this file. Users can modify browser requests, so the prompt cannot enforce access controls.
+
 ## Features
 
 - Multiple conversations with automatic titles, renaming, and deletion; edit prompts, regenerate replies, and switch between message branches.

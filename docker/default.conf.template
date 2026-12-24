@@ -15,6 +15,15 @@ server {
         return 200 "ok\n";
     }
 
+    location = /AGENTS.md {
+        root /etc/deepseek/prompts;
+        types { }
+        default_type text/plain;
+        charset utf-8;
+        add_header Cache-Control "no-store" always;
+        try_files $uri =204;
+    }
+
     location /anthropic/ {
         set $deepseek_origin "${DEEPSEEK_API_ORIGIN}";
         proxy_pass $deepseek_origin$request_uri;
